@@ -3,6 +3,15 @@
 # 2026.10 的四条按图片文件名写成简短说明；2026.06~09 的四条按画面内容写成中性描述。
 # 发布前可根据活动的正式名称和实际日期进一步核对文字。
 items:
+  - date: "2026.12"
+    text: 贺弼尧在 TAGMA 小组作专题报告。
+    image: static/assets/img/news-2026-12-he-biyao.jpg
+  - date: "2026.11"
+    text: 方路鹏在 TAGMA 小组 10 月底总结会上作汇报。
+    image: static/assets/img/news-2026-11-fang-lupeng.jpg
+  - date: "2026.11"
+    text: 朱黎明在 TAGMA 小组 10 月底总结会上作汇报。
+    image: static/assets/img/news-2026-11-zhu-liming.jpg
   - date: "2026.10"
     text: TAGMA 小组举行 2026 级新成员迎新活动。
     image: static/assets/img/news-2026-10-welcome.jpg
