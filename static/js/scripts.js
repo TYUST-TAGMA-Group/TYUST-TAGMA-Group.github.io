@@ -149,12 +149,10 @@ function bracketedDate(dateStr) {
     return '[' + month + ' ' + year + ']';
 }
 
-// Text-list view of the news items, paginated, with a year heading whenever
-// the year changes within a page — same underlying data as the carousel,
-// shown side-by-side with it instead of duplicating a huge unpaginated list.
-// Page breaks are height-based rather than a fixed item count: each page
-// holds as many items as fit within the carousel column's rendered height,
-// so the two columns line up regardless of how long each news item's text is.
+// Text-list view of all news items, with a year heading whenever the year
+// changes within a page. The carousel shows only the first 8 photo items.
+const NEWS_CAROUSEL_LIMIT = 8;
+const NEWS_LIST_PAGE_SIZE = 10;
 let newsPageState = { pages: [[]], page: 1 };
 
 function newsListItemsHtml(items) {
@@ -177,36 +175,12 @@ function newsListItemsHtml(items) {
     return html;
 }
 
-// Renders successive candidate pages into an offscreen element (same width
-// as the real list column) to measure their height against targetHeight,
-// without ever flashing the measurement DOM on screen.
-function computeNewsPages(orderedItems, targetHeight) {
-    const listCol = document.querySelector('.news-list-col');
-    const width = listCol ? listCol.getBoundingClientRect().width : 400;
-
-    const measurer = document.createElement('div');
-    measurer.style.cssText = 'position:absolute; visibility:hidden; pointer-events:none; left:-9999px; top:0; width:' + width + 'px;';
-    const wrap = document.createElement('div');
-    wrap.className = 'news-list-wrap';
-    measurer.appendChild(wrap);
-    document.body.appendChild(measurer);
-
+function computeNewsPages(orderedItems) {
     const pages = [];
-    let currentPage = [];
-    orderedItems.forEach(it => {
-        const candidate = currentPage.concat([it]);
-        wrap.innerHTML = newsListItemsHtml(candidate);
-        if (wrap.offsetHeight <= targetHeight || currentPage.length === 0) {
-            currentPage = candidate;
-        } else {
-            pages.push(currentPage);
-            currentPage = [it];
-        }
-    });
-    if (currentPage.length) pages.push(currentPage);
+    for (let i = 0; i < orderedItems.length; i += NEWS_LIST_PAGE_SIZE) {
+        pages.push(orderedItems.slice(i, i + NEWS_LIST_PAGE_SIZE));
+    }
     if (pages.length === 0) pages.push([]);
-
-    document.body.removeChild(measurer);
     return pages;
 }
 
@@ -231,11 +205,8 @@ function renderNewsListPage() {
 }
 
 function initNewsPagination(items) {
-    // Match the carousel order, which follows the order written in news.yml.
     const ordered = [...(items || [])];
-    const carouselEl = document.getElementById('news-md');
-    const targetHeight = carouselEl ? carouselEl.offsetHeight : 400;
-    newsPageState = { pages: computeNewsPages(ordered, targetHeight), page: 1 };
+    newsPageState = { pages: computeNewsPages(ordered), page: 1 };
     renderNewsListPage();
     document.getElementById('news-pagination').addEventListener('click', event => {
         const btn = event.target.closest('[data-page]');
@@ -367,20 +338,22 @@ window.addEventListener('DOMContentLoaded', event => {
         })
         .catch(error => console.log(error));
 
-    // News (structured yaml): auto-rotating photo carousel, plus a plain
-    // text list grouped by year underneath (same data, two presentations).
+    // News (structured yaml): the first 8 photo items in the carousel and
+    // all news items in a text list, 10 per page.
     const newsLoaded = fetch(content_dir + news_file)
         .then(response => response.text())
         .then(text => {
             const data = jsyaml.load(text);
-            document.getElementById('news-md').innerHTML = newsCarouselHtml(data.items);
+            const items = data.items || [];
+            const photoItems = items.filter(item => item.image).slice(0, NEWS_CAROUSEL_LIMIT);
+            document.getElementById('news-md').innerHTML = newsCarouselHtml(photoItems);
             const carouselEl = document.getElementById('newsCarousel');
             if (carouselEl) {
                 new bootstrap.Carousel(carouselEl, { interval: 4000, ride: 'carousel', pause: 'hover' });
                 positionNewsCarouselControls();
                 window.addEventListener('resize', positionNewsCarouselControls);
             }
-            initNewsPagination(data.items);
+            initNewsPagination(items);
         })
         .catch(error => console.log(error));
 
