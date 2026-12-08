@@ -9,5 +9,5 @@ Graph Interpretability（图的可解释性）
 #### Education
 **Taiyuan University of Science and Technology**, Master of Engineering in Big Data Technology and Engineering, School of Computer Science and Technology (2026–2029)
 
-**山西应用科技学院**, 工学学士，机器人工程（2022–2026）<br>
+**Shanxi College of Applied Science and Technology**, Bachelor of Engineering in Robotics Engineering (2022–2026)<br>
 GPA: 3.91
