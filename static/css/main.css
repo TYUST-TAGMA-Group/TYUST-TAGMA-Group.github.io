@@ -128,14 +128,19 @@ section[id] {
 }
 
 #news-pagination button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: none;
     background: #eef0fb;
     color: var(--h-title-color);
     font-weight: 600;
-    font-size: 0.9rem;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
+    font-size: 0.85rem;
+    line-height: 1;
+    padding: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.25rem;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
 }

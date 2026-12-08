@@ -152,7 +152,7 @@ function bracketedDate(dateStr) {
 // Text-list view of all news items, with a year heading whenever the year
 // changes within a page. The carousel shows only the first 8 photo items.
 const NEWS_CAROUSEL_LIMIT = 8;
-const NEWS_LIST_PAGE_SIZE = 10;
+const NEWS_LIST_PAGE_SIZE = 8;
 let newsPageState = { pages: [[]], page: 1 };
 
 function newsListItemsHtml(items) {
@@ -184,6 +184,27 @@ function computeNewsPages(orderedItems) {
     return pages;
 }
 
+// Reserve the height of the tallest text page so the pager stays at the
+// same vertical position when moving between full and partial pages.
+function updateNewsListMinHeight() {
+    const listEl = document.getElementById('news-list-md');
+    const measurer = document.createElement('div');
+    measurer.style.cssText = 'position:absolute; visibility:hidden; pointer-events:none; left:-9999px; top:0; width:'
+        + listEl.getBoundingClientRect().width + 'px;';
+    const wrap = document.createElement('div');
+    wrap.className = 'news-list-wrap';
+    measurer.appendChild(wrap);
+    document.body.appendChild(measurer);
+
+    let maxHeight = 0;
+    newsPageState.pages.forEach(pageItems => {
+        wrap.innerHTML = newsListItemsHtml(pageItems);
+        maxHeight = Math.max(maxHeight, wrap.offsetHeight);
+    });
+    measurer.remove();
+    listEl.style.minHeight = maxHeight + 'px';
+}
+
 function renderNewsListPage() {
     const pages = newsPageState.pages;
     const totalPages = Math.max(1, pages.length);
@@ -208,6 +229,9 @@ function initNewsPagination(items) {
     const ordered = [...(items || [])];
     newsPageState = { pages: computeNewsPages(ordered), page: 1 };
     renderNewsListPage();
+    updateNewsListMinHeight();
+    window.addEventListener('resize', updateNewsListMinHeight);
+    if (document.fonts) document.fonts.ready.then(updateNewsListMinHeight);
     document.getElementById('news-pagination').addEventListener('click', event => {
         const btn = event.target.closest('[data-page]');
         if (!btn || btn.disabled) return;
@@ -339,7 +363,7 @@ window.addEventListener('DOMContentLoaded', event => {
         .catch(error => console.log(error));
 
     // News (structured yaml): the first 8 photo items in the carousel and
-    // all news items in a text list, 10 per page.
+    // all news items in a text list, 8 per page.
     const newsLoaded = fetch(content_dir + news_file)
         .then(response => response.text())
         .then(text => {
